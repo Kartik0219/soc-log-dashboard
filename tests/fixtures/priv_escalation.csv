@@ -1,0 +1,9 @@
+timestamp,event_id,account,source_ip,logon_type,workstation,target_account,group_name
+2024-01-15T08:00:00,4720,admin2,,,,svc_backup,
+2024-01-15T08:06:00,4728,admin2,,,,svc_backup,Domain Admins
+2024-01-15T10:00:00,4625,tjones,198.51.100.77,3,,,
+2024-01-15T10:02:00,4625,tjones,198.51.100.77,3,,,
+2024-01-15T10:04:00,4625,tjones,198.51.100.77,3,,,
+2024-01-15T10:06:00,4625,tjones,198.51.100.77,3,,,
+2024-01-15T10:08:00,4625,tjones,198.51.100.77,3,,,
+2024-01-15T10:11:00,4732,attacker_admin,,,,tjones,Administrators
