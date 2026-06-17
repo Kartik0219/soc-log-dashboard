@@ -31,6 +31,21 @@ Each alert includes a severity rating (`low`/`medium`/`high`) and
 structured evidence (counts, timestamps, gap durations, group names,
 etc.) so you can verify *why* something was flagged.
 
+### MITRE ATT&CK mapping
+
+Every alert is tagged with the [MITRE ATT&CK](https://attack.mitre.org/)
+technique it represents — shown in the console table and CSV, and rendered as
+clickable badges in the HTML dashboard, so findings speak the same language as
+enterprise SIEM/EDR content:
+
+| Detector | ATT&CK technique |
+|---|---|
+| Brute force | [T1110.001 — Password Guessing](https://attack.mitre.org/techniques/T1110/001/) |
+| Password spray | [T1110.003 — Password Spraying](https://attack.mitre.org/techniques/T1110/003/) |
+| Impossible travel | [T1078 — Valid Accounts](https://attack.mitre.org/techniques/T1078/) |
+| Priv-esc — fast-tracked account | [T1136 — Create Account](https://attack.mitre.org/techniques/T1136/) + [T1098 — Account Manipulation](https://attack.mitre.org/techniques/T1098/) |
+| Priv-esc — post-compromise | [T1110 — Brute Force](https://attack.mitre.org/techniques/T1110/) + [T1098 — Account Manipulation](https://attack.mitre.org/techniques/T1098/) |
+
 ## Installation
 
 ```bash

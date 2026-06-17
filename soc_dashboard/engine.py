@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from . import db
+from . import attack, db
 from .detectors import DETECTORS
 from .ingest import load_events
 from .models import Alert
@@ -33,6 +33,10 @@ def analyze(csv_path: str, db_path: str = ":memory:",
     alerts: list[Alert] = []
     for name in names:
         alerts.extend(DETECTORS[name].detect(stored_events))
+
+    # Tag each alert with the ATT&CK technique(s) its detector represents.
+    for alert in alerts:
+        alert.techniques = attack.techniques_for(alert.detector)
 
     alerts.sort(key=lambda a: a.first_seen)
     return alerts, conn

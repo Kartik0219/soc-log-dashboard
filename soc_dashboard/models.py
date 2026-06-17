@@ -56,6 +56,7 @@ class Alert:
     first_seen: datetime
     last_seen: datetime
     evidence: dict = field(default_factory=dict)
+    techniques: list[str] = field(default_factory=list)  # MITRE ATT&CK IDs, e.g. ["T1110.001"]
 
     def as_row(self) -> dict:
         return {
@@ -68,4 +69,5 @@ class Alert:
             "last_seen": self.last_seen,
             "summary": self.summary,
             "evidence": self.evidence,
+            "techniques": self.techniques,
         }

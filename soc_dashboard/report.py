@@ -14,6 +14,7 @@ import matplotlib
 matplotlib.use("Agg")  # headless backend — no display server needed
 import matplotlib.pyplot as plt
 
+from . import attack
 from .models import Alert
 
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
@@ -35,11 +36,11 @@ def to_console(alerts: list[Alert]) -> str:
         return "No suspicious activity detected."
 
     rows = _sorted(alerts)
-    headers = ["Severity", "Category", "Account", "Source IP", "First Seen", "Summary"]
+    headers = ["Severity", "Category", "ATT&CK", "Account", "Source IP", "First Seen", "Summary"]
     table = [headers]
     for a in rows:
-        table.append([a.severity.upper(), a.category, a.account, a.source_ip or "-",
-                      _fmt(a.first_seen), a.summary])
+        table.append([a.severity.upper(), a.category, ", ".join(a.techniques) or "-",
+                      a.account, a.source_ip or "-", _fmt(a.first_seen), a.summary])
 
     widths = [max(len(str(row[i])) for row in table) for i in range(len(headers))]
     lines = []
@@ -59,10 +60,11 @@ def to_console(alerts: list[Alert]) -> str:
 def to_csv(alerts: list[Alert]) -> str:
     buf = io.StringIO()
     writer = csv.writer(buf)
-    writer.writerow(["severity", "category", "detector", "account", "source_ip",
+    writer.writerow(["severity", "category", "detector", "attack", "account", "source_ip",
                      "first_seen", "last_seen", "summary", "evidence"])
     for a in _sorted(alerts):
-        writer.writerow([a.severity, a.category, a.detector, a.account, a.source_ip or "",
+        writer.writerow([a.severity, a.category, a.detector, ";".join(a.techniques),
+                         a.account, a.source_ip or "",
                          _fmt(a.first_seen), _fmt(a.last_seen), a.summary, a.evidence])
     return buf.getvalue()
 
@@ -210,6 +212,20 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
   .badge.high   {{ background: #ff6700; }}
   .badge.medium {{ background: #ff9500; }}
   .badge.low    {{ background: #34c759; }}
+  .att {{
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-decoration: none;
+    margin: 0 0.15rem 0.15rem 0;
+    padding: 0.1rem 0.45rem;
+    border-radius: 5px;
+    background: #eaf2ff;
+    color: #0969da;
+    border: 1px solid #d0e2ff;
+    white-space: nowrap;
+  }}
+  .att:hover {{ border-color: #0969da; }}
   code {{
     font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
     font-size: 0.82em;
@@ -232,7 +248,7 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
   <div class="card">
     <table>
       <thead>
-        <tr><th>Severity</th><th>Category</th><th>Account</th><th>Source IP</th>
+        <tr><th>Severity</th><th>Category</th><th>ATT&amp;CK</th><th>Account</th><th>Source IP</th>
             <th>First Seen</th><th>Last Seen</th><th>Summary</th><th>Evidence</th></tr>
       </thead>
       <tbody>
@@ -266,10 +282,16 @@ def to_html(alerts: list[Alert], csv_path: str = "", event_count: int = 0) -> st
     for a in rows:
         evidence = "<br>".join(f"<code>{html.escape(k)}</code>: {html.escape(str(v))}"
                                for k, v in a.evidence.items())
+        att_html = " ".join(
+            f'<a class="att" href="{html.escape(attack.url(t))}" target="_blank" '
+            f'rel="noopener" title="{html.escape(attack.name(t))}">{html.escape(t)}</a>'
+            for t in a.techniques
+        ) or "-"
         body_rows.append(
             f'<tr class="{a.severity}">'
             f'<td><span class="badge {a.severity}">{a.severity.upper()}</span></td>'
             f'<td>{html.escape(a.category)}</td>'
+            f'<td>{att_html}</td>'
             f'<td>{html.escape(a.account)}</td>'
             f'<td>{html.escape(a.source_ip or "-")}</td>'
             f'<td>{_fmt(a.first_seen)}</td>'
@@ -279,7 +301,7 @@ def to_html(alerts: list[Alert], csv_path: str = "", event_count: int = 0) -> st
             f'</tr>'
         )
     if not body_rows:
-        body_rows.append('<tr><td colspan="8">No suspicious activity detected.</td></tr>')
+        body_rows.append('<tr><td colspan="9">No suspicious activity detected.</td></tr>')
 
     return _HTML_TEMPLATE.format(
         csv_path=html.escape(csv_path),
